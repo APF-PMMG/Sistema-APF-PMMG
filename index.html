@@ -1,0 +1,134 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sistema APF – BPChq</title>
+<meta name="description" content="Roteiro, checklist e modelos editáveis para o escrivão de Auto de Prisão em Flagrante – Batalhão de Polícia de Choque (PMMG).">
+<meta name="theme-color" content="#373435">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&display=swap">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body data-tipo="N">
+<header class="topo">
+  <div class="wrap topo-in">
+    <img src="img/logo_bpchq.png" alt="Escudo do BPChq" class="logo">
+    <div class="titulo">
+      <h1>SISTEMA APF</h1>
+      <p>Batalhão de Polícia de Choque · Escrivão de Auto de Prisão em Flagrante</p>
+    </div>
+    <span id="tipo-label" class="tipo-label">APF NÃO RATIFICADOR</span>
+  </div>
+  <nav class="wrap nav">
+    <button data-ir="sec-tipo">1. Tipo</button>
+    <button data-ir="sec-dados">2. Dados</button>
+    <button data-ir="sec-roteiro">3. Roteiro e modelos</button>
+    <button data-ir="sec-prazos">4. Prazos</button>
+    <button data-ir="sec-barema">5. Conferência final</button>
+    <a class="navlink" href="imprimir.html" target="_blank">Imprimir roteiro</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="aviso">Ferramenta de apoio ao escrivão. <b>Não substitui</b> o CPPM, a ICC 02/2014 nem o Manual de Polícia Judiciária Militar (BEPM nº 09/2024). Os dados digitados ficam <b>somente neste aparelho</b> e nunca são enviados pela internet. <span id="offline-status"></span></p>
+
+  <!-- 1. TIPO -->
+  <section id="sec-tipo" class="card">
+    <h2><span>1</span> O APF será ratificador ou não ratificador?</h2>
+    <div class="tipos">
+      <button class="tipo-btn" data-tipo="N">
+        <strong>NÃO RATIFICADOR</strong>
+        <small>Mais comum no BPChq</small>
+        <em>Militar agiu amparado em excludente de ilicitude (CPM art. 42), por exemplo em ação legítima, ou há manifesta inexistência de infração penal militar (CPPM art. 247, § 2º). Não há nota de culpa nem prisão. Termina com o <b>Despacho Não Ratificador</b>, cópia à AJME e <b>instauração de IPM</b>.</em>
+      </button>
+      <button class="tipo-btn" data-tipo="R">
+        <strong>RATIFICADOR</strong>
+        <small>Fundadas suspeitas contra o conduzido</small>
+        <em>Persistem indícios de autoria e materialidade de crime militar (CPPM art. 246). Há <b>Nota de Culpa</b> em 24h, Certidão de Direitos, ECD, recolhimento à Unidade Militar Prisional, Relatório e remessa dos originais à AJME.</em>
+      </button>
+    </div>
+    <p class="muted">Quem decide é o Presidente do APF, depois das oitivas. Dá para trocar a qualquer momento: o roteiro se ajusta sozinho.</p>
+  </section>
+
+  <!-- 2. DADOS -->
+  <section id="sec-dados" class="card">
+    <h2><span>2</span> Dados do APF <small>preencha uma vez: todos os modelos saem preenchidos</small></h2>
+    <form id="form-dados" autocomplete="off" onsubmit="return false">
+      <div class="g3">
+        <label>Portaria nº<input data-campo="portaria" placeholder="001/2026-APF"></label>
+        <label>REDS nº<input data-campo="reds" placeholder="2026-000000000-001"></label>
+        <label>Data da lavratura<input type="date" data-campo="data"></label>
+        <label>Hora da apresentação do preso<input type="time" data-campo="hora_apresentacao"></label>
+        <label>Voz de prisão (data e hora)<input type="datetime-local" data-campo="voz_prisao"></label>
+        <label>Cidade<input data-campo="cidade" value="Belo Horizonte"></label>
+      </div>
+      <div id="bloco-presidente"></div>
+      <div id="bloco-escrivao"></div>
+      <div id="bloco-condutor"></div>
+      <div id="lista-conduzidos"></div>
+      <button type="button" class="lnk" id="add-cond">+ adicionar conduzido</button>
+      <label>Ofendido (deixe em branco se não houver)<input data-campo="ofendido" placeholder="NOME DO OFENDIDO"></label>
+      <div id="lista-testemunhas"></div>
+      <button type="button" class="lnk" id="add-test">+ adicionar testemunha</button>
+      <div class="g3">
+        <label class="span3">Síntese do fato<textarea data-campo="fato" rows="2" placeholder="ex.: ter efetuado disparos de arma de fogo contra o ofendido durante confronto armado na Rua ..."></textarea></label>
+        <label>Tipificação (CPM)<input data-campo="artigos" placeholder="art. 209"></label>
+        <label>Local do fato<input data-campo="local_fato" placeholder="Rua, nº, bairro, cidade"></label>
+        <label>Data do fato<input type="date" data-campo="data_fato"></label>
+        <label>Hora do fato<input type="time" data-campo="hora_fato"></label>
+        <label>Comandante da Unidade<input data-campo="cmt" placeholder="Ten Cel PM NOME"></label>
+        <label>Juízo (AJME)<select data-campo="ajme"><option>1ª AJME</option><option>2ª AJME</option><option>3ª AJME</option><option>AJME (plantão)</option></select></label>
+      </div>
+    </form>
+    <p id="resumo" class="resumo"></p>
+  </section>
+
+  <!-- 3. ROTEIRO -->
+  <section id="sec-roteiro" class="card">
+    <h2><span>3</span> Roteiro na ordem das peças</h2>
+    <div class="prog"><div id="barra"></div></div>
+    <p id="progresso-txt" class="muted"></p>
+    <p class="muted">Em cada peça: <b>Baixar preenchido</b> gera o .docx com os dados acima. Os trechos em <mark>amarelo</mark> são para você redigir; a orientação do sistema no fim do documento deve ser apagada antes de imprimir. Marque o quadrado quando a peça estiver pronta e assinada.</p>
+    <button class="btn" id="baixar-todos">⬇ Baixar todas as peças do APF (.zip)</button>
+    <div id="roteiro"></div>
+  </section>
+
+  <!-- 4. PRAZOS -->
+  <section id="sec-prazos" class="card">
+    <h2><span>4</span> Prazos <small>contados da VOZ DE PRISÃO, não do início da lavratura</small></h2>
+    <div id="prazos-out"></div>
+  </section>
+
+  <!-- 5. BAREMA -->
+  <section id="sec-barema" class="card">
+    <h2><span>5</span> Conferência final antes da remessa</h2>
+    <div id="barema"></div>
+  </section>
+
+  <section class="card fim">
+    <h2>Encerrar</h2>
+    <p>Terminou o APF? Apague os dados deste aparelho para proteger as informações pessoais (LGPD).</p>
+    <button class="btn perigo" id="limpar">Apagar dados deste APF</button>
+  </section>
+</main>
+
+<footer class="rod">
+  <div class="wrap">
+    <p><b>Sistema APF – BPChq</b> · Fontes: Manual de PJM Estadual (BEPM nº 09, de 29/02/2024), ICC 02/2014, ICC 07, IC 07/2019, IC 08/2020, Portaria Conjunta nº 01/2020, CPPM e CPM. Modelos .docx no padrão do MIV/PMMG 2025 (Separata do BGPM nº 52/2025).</p>
+    <p>Rua Campina Verde, 593 – Bairro Salgado Filho – Belo Horizonte/MG – CEP 30.550-340</p>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+<script src="lib/pizzip.min.js"></script>
+<script src="lib/docxtemplater.js"></script>
+<script src="js/modelos.js"></script>
+<script src="js/fluxo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
+

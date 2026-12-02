@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Roteiro APF – impressão</title>
+<style>
+  @page { size: A4; margin: 12mm; }
+  :root { --d: #a08f63; --p: #373435; --v: #ab2328; }
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #222; font-size: 9.6pt; margin: 0; background: #fff; }
+  .top { display: flex; align-items: center; gap: 10px; border-bottom: 3px solid var(--d); padding-bottom: 6px; margin-bottom: 8px; }
+  .top img { height: 46px; }
+  .top h1 { margin: 0; font-size: 16pt; color: var(--p); }
+  .top p { margin: 0; font-size: 9pt; color: #666; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  h2 { font-size: 11pt; margin: 6px 0 4px; padding: 3px 6px; color: #fff; background: var(--p); }
+  h2.n { background: var(--v); } h2.r { background: var(--d); color: #222; }
+  ol { margin: 0; padding-left: 18px; } li { margin: 1.5px 0; }
+  li small { color: #666; }
+  .box { border: 1px solid #ccc; border-radius: 4px; padding: 5px 7px; margin: 6px 0; }
+  .bar li { list-style: none; margin-left: -18px; } .bar li::before { content: '☐ '; }
+  .q { break-before: page; }
+  .tel { font-size: 9pt; }
+</style>
+</head>
+<body>
+<div class="top"><img src="img/logo_bpchq.png" alt=""><div><h1>ROTEIRO DO APF – BPChq</h1><p>Contingência sem internet · Manual de PJM 2024 (BEPM nº 09/2024), ICC 02/2014 e Portaria Conjunta 01/2020 · Prazos contados da VOZ DE PRISÃO</p></div></div>
+<div class="cols">
+  <div><h2 class="n">NÃO RATIFICADOR (mais comum)</h2><ol id="n"></ol></div>
+  <div><h2 class="r">RATIFICADOR</h2><ol id="r"></ol></div>
+</div>
+<div class="box tel" id="rem"></div>
+<div class="q"></div>
+<div class="top"><img src="img/logo_bpchq.png" alt=""><div><h1>CONFERÊNCIA FINAL (BAREMA)</h1><p>Marque cada item antes da remessa</p></div></div>
+<div class="cols">
+  <div><h2 class="n">NÃO RATIFICADOR</h2><ol class="bar" id="bn"></ol></div>
+  <div><h2 class="r">RATIFICADOR</h2><ol class="bar" id="br"></ol></div>
+</div>
+<div class="box"><b>Erros que mais derrubam o APF:</b> inverter a ordem das oitivas · colher compromisso do ofendido · esquecer as horas de início e fim dos termos · nota de culpa fora das 24h (ratificador) · despacho não ratificador sem fundamentação · deixar de remeter a CÓPIA à AJME no não ratificador · não instaurar o IPM · esquecer de apagar as orientações em amarelo.</div>
+<script src="js/fluxo.js"></script>
+<script>
+  function lista(t) { var h = ''; FASES.forEach(function (f) { f.passos.forEach(function (p) { if (p.fluxo.indexOf(t) >= 0 && f.id !== 'eventuais') h += '<li><b>' + p.titulo + '</b>' + (p.opcional ? ' <small>(se for o caso)</small>' : '') + '<br><small>' + p.base + '</small></li>'; }); }); return h; }
+  document.getElementById('n').innerHTML = lista('N');
+  document.getElementById('r').innerHTML = lista('R');
+  function bar(t) { return BAREMA.filter(function (b) { return b.f.indexOf(t) >= 0; }).map(function (b) { return '<li>' + b.t + '</li>'; }).join(''); }
+  document.getElementById('bn').innerHTML = bar('N');
+  document.getElementById('br').innerHTML = bar('R');
+  document.getElementById('rem').innerHTML = '<b>Remessa à AJME:</b> ' + REMESSA.expediente + ' ☎ ' + REMESSA.telExpediente.join(' · ') + '<br>' + REMESSA.plantao + ' ☎ ' + REMESSA.telPlantao.join(' · ') + '<br><small>' + REMESSA.fonte + '</small>';
+</script>
+</body>
+</html>
