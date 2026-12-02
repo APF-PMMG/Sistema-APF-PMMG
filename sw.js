@@ -1,5 +1,5 @@
 ﻿/* Service worker: guarda o site e os modelos no aparelho para funcionar sem internet. */
-var CACHE = 'apf-bpchq-v1';
+var CACHE = 'apf-bpchq-v2';
 var ARQUIVOS = [
   './', 'index.html', 'css/estilo.css', 'js/app.js', 'js/fluxo.js', 'js/modelos.js',
   'lib/pizzip.min.js', 'lib/docxtemplater.js', 'img/logo_bpchq.png', 'img/icon-192.png', 'img/icon-512.png',
