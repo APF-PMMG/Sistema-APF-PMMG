@@ -1,7 +1,8 @@
-/* Sistema APF BPChq – lógica da página. Tudo roda no navegador: nenhum dado é enviado a servidor. */
+/* Sistema APF PMMG – lógica da página. Tudo roda no navegador: nenhum dado é enviado a servidor. */
 (function () {
   'use strict';
   var CHAVE = 'apf-bpchq-v1';
+  var CHAVE_UNI = 'apf-unidade-v1'; // dados da unidade: ficam salvos mesmo ao apagar o APF
   var POSTOS = ['Cel', 'Ten Cel', 'Maj', 'Cap', '1º Ten', '2º Ten', 'Asp Of', 'Sub Ten', '1º Sgt', '2º Sgt', '3º Sgt', 'Cb', 'Sd'];
   var ORD = ['PRIMEIRA', 'SEGUNDA', 'TERCEIRA', 'QUARTA', 'QUINTA', 'SEXTA', 'SÉTIMA', 'OITAVA'];
   var MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -21,6 +22,50 @@
   }
   function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(estado)); } catch (e) { /* ignora */ } }
 
+  // ---------------------------------------------------------------- unidade (batalhão)
+  var CAMPOS_UNI = ['nome', 'sigla', 'cab_comando', 'endereco', 'cidade', 'cep', 'telefone', 'cmt'];
+  var unidade = null;
+  function preset(id) { return (window.UNIDADES || []).filter(function (u) { return u.id === id; })[0]; }
+  function carregarUnidade() {
+    try { unidade = JSON.parse(localStorage.getItem(CHAVE_UNI) || 'null'); } catch (e) { unidade = null; }
+    if (!unidade) {
+      unidade = { id: '' };
+      // quem já usava a versão do BPChq continua com o BPChq e o comandante já digitado
+      if (estado.dados && (estado.dados.portaria || estado.dados.cmt)) unidade = Object.assign({}, preset('bpchq'), { cmt: estado.dados.cmt || '' });
+    }
+  }
+  function salvarUnidade() { try { localStorage.setItem(CHAVE_UNI, JSON.stringify(unidade)); } catch (e) { /* ignora */ } }
+  function renderUnidade() {
+    var sel = $('#uni-sel');
+    sel.innerHTML = '<option value="">— selecione a sua unidade —</option>' + (window.UNIDADES || []).map(function (u) {
+      return '<option value="' + u.id + '"' + (u.id === unidade.id ? ' selected' : '') + '>' + esc(u.id === 'outra' ? 'Outra unidade (preencher)' : u.sigla + ' – ' + u.nome) + '</option>';
+    }).join('');
+    CAMPOS_UNI.forEach(function (k) { var el = $('[data-uni="' + k + '"]'); if (el) el.value = unidade[k] || ''; });
+    atualizarCabecalho();
+  }
+  function lerUnidade() {
+    CAMPOS_UNI.forEach(function (k) { var el = $('[data-uni="' + k + '"]'); if (el) unidade[k] = el.value; });
+    salvarUnidade(); atualizarCabecalho();
+  }
+  function escolherUnidade(id) {
+    // trocar de unidade carrega os dados pré-cadastrados e limpa o comandante (é de outra unidade)
+    var mesma = unidade && unidade.id === id;
+    unidade = Object.assign({}, preset(id) || {}, { id: id, cmt: mesma ? unidade.cmt : '' });
+    salvarUnidade(); renderUnidade();
+  }
+  function enderecoLinha(u, sep) {
+    var cid = [u.cidade, 'MG'].filter(Boolean).join('/');
+    return [u.endereco, u.cidade ? cid : '', u.cep ? 'CEP ' + u.cep : ''].filter(Boolean).join(sep);
+  }
+  function atualizarCabecalho() {
+    var u = unidade || {};
+    $('#uni-titulo').textContent = (u.nome || 'Selecione a sua unidade') + ' · Escrivão de Auto de Prisão em Flagrante';
+    $('#uni-rodape').textContent = enderecoLinha(u, ' – ') + (u.telefone ? ' – Tel. ' + u.telefone : '');
+    var falta = !u.nome || !u.sigla || !u.endereco || !u.cidade;
+    $('#uni-aviso').hidden = !falta;
+  }
+
+
   // ---------------------------------------------------------------- formulário
   function opcoesPosto(sel) { return POSTOS.map(function (p) { return '<option' + (p === sel ? ' selected' : '') + '>' + p + '</option>'; }).join(''); }
   function blocoMilitar(prefixo, obj, rotulo, idx, removivel) {
@@ -30,7 +75,7 @@
       '<div class="g3"><label>Nº de polícia<input data-k="num" value="' + esc(obj.num || '') + '" placeholder="123.456-7"></label>' +
       '<label>Posto/Grad.<select data-k="posto">' + opcoesPosto(obj.posto || ({ presidente: '2º Ten', escrivao: 'Asp Of', condutor: '3º Sgt' }[prefixo] || 'Sd')) + '</select></label>' +
       '<label class="span2">Nome completo<input data-k="nome" value="' + esc(obj.nome || '') + '" placeholder="NOME COMPLETO"></label></div>' +
-      (prefixo === 'conduzidos' ? '<label>Unidade<input data-k="unidade" value="' + esc(obj.unidade || 'Batalhão de Polícia de Choque') + '"></label>' : '') +
+      (prefixo === 'conduzidos' ? '<label>Unidade<input data-k="unidade" value="' + esc(obj.unidade || '') + '" placeholder="em branco = ' + esc((unidade && unidade.nome) || 'a mesma do APF') + '"></label>' : '') +
       '</div>';
   }
   function blocoTest(obj, idx) {
@@ -70,18 +115,17 @@
     var test = estado.testemunhas.filter(function (t) { return t.nome; });
     var temOf = !!(d.ofendido || '').trim();
     var c = {
-      unidade: 'Batalhão de Polícia de Choque', unidade_sigla: 'BPChq', cidade: d.cidade || 'Belo Horizonte',
-      endereco_unidade: 'Rua Campina Verde, 593 – Bairro Salgado Filho, Belo Horizonte/MG, CEP 30.550-340',
+      cidade: d.cidade || unidade.cidade,
       portaria: d.portaria, reds: d.reds, ajme: d.ajme, artigos: d.artigos, sintese_fato: d.fato,
       local_fato: d.local_fato, data_hora_fato: [d.data_fato ? d.data_fato.split('-').reverse().join('/') : '', hora(d.hora_fato)].filter(Boolean).join(', às '),
       hora_apresentacao: hora(d.hora_apresentacao),
       presidente_posto_nome: pn(d.presidente), presidente_id: idm(d.presidente),
-      escrivao_posto_nome: pn(d.escrivao), escrivao_id: idm(d.escrivao), escrivao_unidade: 'Batalhão de Polícia de Choque',
+      escrivao_posto_nome: pn(d.escrivao), escrivao_id: idm(d.escrivao), escrivao_unidade: unidade.nome,
       condutor_posto_nome: pn(d.condutor), condutor_id: idm(d.condutor),
       conduzido_posto_nome: junta(cond.map(pn)), conduzido_id: junta(cond.map(idm)),
-      conduzido_unidade: (cond[0] && cond[0].unidade) || 'Batalhão de Polícia de Choque',
+      conduzido_unidade: (cond[0] && cond[0].unidade) || unidade.nome,
       ofendido: up(d.ofendido), ofendido_presente: temOf,
-      cmt_posto_nome: up(d.cmt) ? d.cmt.replace(/\s+/g, ' ').trim() : '',
+      cmt_posto_nome: (unidade.cmt || '').replace(/\s+/g, ' ').trim(),
       testemunhas_nomes: junta(test.map(function (t) { return t.nome.trim(); })),
       testemunhas: test.map(function (t, i) {
         return { nome: t.nome.trim(), ordinal: ORD[i] || (i + 1) + 'ª', abertura: i === 0 ? 'Em seguida' : 'Na sequência', secao: (temOf ? 3 : 2) + i };
@@ -89,12 +133,24 @@
       secao_conduzido: (temOf ? 3 : 2) + test.length,
       ano: dt ? String(dt.getFullYear()) : '',
     };
+    Object.assign(c, dadosUnidade());
     if (dt) {
       c.dia_extenso = ext(dt.getDate()); c.mes = MESES[dt.getMonth()]; c.ano_extenso = anoExt(dt.getFullYear());
       c.data_extenso = dt.getDate() + ' de ' + MESES[dt.getMonth()] + ' de ' + dt.getFullYear();
       c.data_curta = d.data.split('-').reverse().join('/');
     }
     return c;
+  }
+
+  // campos da unidade: vão no cabeçalho, no rodapé e no texto de todos os modelos (inclusive "em branco")
+  function dadosUnidade() {
+    var u = unidade || {};
+    return {
+      unidade: u.nome || '', unidade_sigla: u.sigla || '',
+      cab_comando: up(u.cab_comando), cab_unidade: up(u.nome),
+      endereco_unidade: enderecoLinha(u, ', '),
+      rodape: enderecoLinha(u, ' – ') + (u.telefone ? ' – Tel. ' + u.telefone : ''),
+    };
   }
 
   // ---------------------------------------------------------------- geração dos .docx
@@ -108,10 +164,10 @@
       paragraphLoop: true, linebreaks: true,
       nullGetter: function (part) { return part.module ? '' : '__________'; },
     });
-    var ctx = preencher ? contexto() : {
+    var ctx = preencher ? contexto() : Object.assign({
       ofendido_presente: true, secao_conduzido: 5,
       testemunhas: [{ ordinal: 'PRIMEIRA', abertura: 'Em seguida', secao: 3 }, { ordinal: 'SEGUNDA', abertura: 'Na sequência', secao: 4 }],
-    };
+    }, dadosUnidade());
     doc.render(ctx);
     return doc.getZip().generate({ type: 'uint8array', mimeType: MIME, compression: 'DEFLATE' });
   }
@@ -126,12 +182,18 @@
     var por = (estado.dados.portaria || '').replace(/[\\/:*?"<>|]/g, '-');
     return base + (preencher && por ? ' - Portaria ' + por : '') + '.docx';
   }
+  function unidadeOk() {
+    if (unidade && unidade.nome && unidade.sigla) return true;
+    alerta('Antes, selecione e preencha a sua Unidade (seção 2).'); $('#sec-unidade').scrollIntoView({ behavior: 'smooth' }); return false;
+  }
   function baixarModelo(id, preencher) {
+    if (!unidadeOk()) return;
     try { baixar(nomeArq(id, preencher), gerar(id, preencher)); }
     catch (e) { console.error(e); alerta('Não foi possível gerar o modelo: ' + (e.message || e)); }
   }
   function baixarTodos() {
     lerForm();
+    if (!unidadeOk()) return;
     var zip = new window.PizZip();
     passosDoFluxo().forEach(function (p, i) {
       if (!p.modelo || p.fase === 'ipm' || p.fase === 'eventuais') return;
@@ -227,9 +289,11 @@
 
   // ---------------------------------------------------------------- eventos
   function ligar() {
-    document.addEventListener('input', function (e) { if (e.target.closest('#form-dados')) { lerForm(); if (e.target.dataset.campo === 'voz_prisao') atualizarPrazos(); } });
+    document.addEventListener('input', function (e) { if (e.target.dataset.uni) { lerUnidade(); return; } if (e.target.closest('#form-dados')) { lerForm(); if (e.target.dataset.campo === 'voz_prisao') atualizarPrazos(); } });
     document.addEventListener('change', function (e) {
       var t = e.target;
+      if (t.id === 'uni-sel') { escolherUnidade(t.value); return; }
+      if (t.dataset.uni) { lerUnidade(); return; }
       if (t.dataset.feito) { estado.feitos[t.dataset.feito] = t.checked; t.closest('.passo').classList.toggle('ok', t.checked); salvar(); atualizarProgresso(); }
       if (t.dataset.bar) { estado.barema[t.dataset.bar] = t.checked; salvar(); }
       if (t.closest('#form-dados')) lerForm();
@@ -255,9 +319,9 @@
   }
 
   window.APF_TESTE = { gerar: gerar, contexto: contexto, estado: estado, lerForm: lerForm };
-  carregar();
+  carregar(); carregarUnidade();
   document.addEventListener('DOMContentLoaded', function () {
-    renderListas(); preencherForm(); ligar(); definirTipo(estado.tipo || 'N'); atualizarResumo();
+    renderUnidade(); renderListas(); preencherForm(); ligar(); definirTipo(estado.tipo || 'N'); atualizarResumo();
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
     $('#offline-status').textContent = /^https?:/.test(location.protocol) ? '' : 'Modo pacote offline (arquivo local).';
   });

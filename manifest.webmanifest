@@ -1,7 +1,7 @@
 {
-  "name": "Sistema APF – BPChq",
-  "short_name": "APF BPChq",
-  "description": "Roteiro, checklist e modelos editáveis do Auto de Prisão em Flagrante – Batalhão de Polícia de Choque (PMMG).",
+  "name": "Sistema APF – PMMG",
+  "short_name": "Sistema APF",
+  "description": "Roteiro, checklist e modelos editáveis do Auto de Prisão em Flagrante (PMMG).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

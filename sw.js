@@ -1,8 +1,8 @@
-﻿/* Service worker: guarda o site e os modelos no aparelho para funcionar sem internet. */
-var CACHE = 'apf-bpchq-v2';
+/* Service worker: guarda o site e os modelos no aparelho para funcionar sem internet. */
+var CACHE = 'apf-pmmg-v3';
 var ARQUIVOS = [
-  './', 'index.html', 'css/estilo.css', 'js/app.js', 'js/fluxo.js', 'js/modelos.js',
-  'lib/pizzip.min.js', 'lib/docxtemplater.js', 'img/logo_bpchq.png', 'img/icon-192.png', 'img/icon-512.png',
+  './', 'index.html', 'css/estilo.css', 'js/app.js', 'js/fluxo.js', 'js/modelos.js', 'js/unidades.js',
+  'lib/pizzip.min.js', 'lib/docxtemplater.js', 'img/escudo_pmmg.png', 'img/icon-192.png', 'img/icon-512.png',
   'manifest.webmanifest', 'imprimir.html'
 ];
 self.addEventListener('install', function (e) {

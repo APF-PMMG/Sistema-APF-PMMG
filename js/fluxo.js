@@ -1,4 +1,4 @@
-/* Roteiro do APF – Sistema APF BPChq
+/* Roteiro do APF – Sistema APF PMMG
  * Fonte principal: Manual de Polícia Judiciária Militar Estadual (BEPM nº 09, de 29/02/2024)
  * Complementares: ICC 02/2014, ICC 07, IC 07/2019, IC 08/2020, Portaria Conjunta nº 01/2020,
  * Roteiros Ratificador / Não Ratificador, Cartilha APF, Mentoria do Encarregado.

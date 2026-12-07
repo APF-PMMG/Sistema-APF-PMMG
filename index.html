@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sistema APF – BPChq</title>
-<meta name="description" content="Roteiro, checklist e modelos editáveis para o escrivão de Auto de Prisão em Flagrante – Batalhão de Polícia de Choque (PMMG).">
+<title>Sistema APF – PMMG</title>
+<meta name="description" content="Roteiro, checklist e modelos editáveis para o escrivão de Auto de Prisão em Flagrante (PMMG).">
 <meta name="theme-color" content="#373435">
 <meta name="robots" content="noindex, nofollow">
 <link rel="manifest" href="manifest.webmanifest">
@@ -17,16 +17,16 @@
 <body data-tipo="N">
 <header class="topo">
   <div class="wrap topo-in">
-    <img src="img/logo_bpchq.png" alt="Escudo do BPChq" class="logo">
+    <img src="img/escudo_pmmg.png" alt="Escudo da PMMG" class="logo">
     <div class="titulo">
       <h1>SISTEMA APF</h1>
-      <p>Batalhão de Polícia de Choque · Escrivão de Auto de Prisão em Flagrante</p>
+      <p id="uni-titulo">Escrivão de Auto de Prisão em Flagrante</p>
     </div>
     <span id="tipo-label" class="tipo-label">APF NÃO RATIFICADOR</span>
   </div>
   <nav class="wrap nav">
     <button data-ir="sec-tipo">1. Tipo</button>
-    <button data-ir="sec-dados">2. Dados</button>
+    <button data-ir="sec-unidade">2. Unidade e dados</button>
     <button data-ir="sec-roteiro">3. Roteiro e modelos</button>
     <button data-ir="sec-prazos">4. Prazos</button>
     <button data-ir="sec-barema">5. Conferência final</button>
@@ -43,7 +43,7 @@
     <div class="tipos">
       <button class="tipo-btn" data-tipo="N">
         <strong>NÃO RATIFICADOR</strong>
-        <small>Mais comum no BPChq</small>
+        <small>Caso mais comum</small>
         <em>Militar agiu amparado em excludente de ilicitude (CPM art. 42), por exemplo em ação legítima, ou há manifesta inexistência de infração penal militar (CPPM art. 247, § 2º). Não há nota de culpa nem prisão. Termina com o <b>Despacho Não Ratificador</b>, cópia à AJME e <b>instauração de IPM</b>.</em>
       </button>
       <button class="tipo-btn" data-tipo="R">
@@ -55,9 +55,28 @@
     <p class="muted">Quem decide é o Presidente do APF, depois das oitivas. Dá para trocar a qualquer momento: o roteiro se ajusta sozinho.</p>
   </section>
 
+  <!-- 2. UNIDADE -->
+  <section id="sec-unidade" class="card">
+    <h2><span>2</span> Sua Unidade <small>preencha uma vez: fica salva neste aparelho para os próximos APF</small></h2>
+    <p id="uni-aviso" class="aviso" hidden>Selecione a sua Unidade e confira os campos abaixo. Eles vão no <b>cabeçalho</b>, no <b>rodapé</b> e no texto de todas as peças.</p>
+    <form id="form-unidade" autocomplete="off" onsubmit="return false">
+      <label>Unidade<select id="uni-sel"></select></label>
+      <div class="g3">
+        <label class="span2">Nome da Unidade<input data-uni="nome" placeholder="22º Batalhão de Polícia Militar"></label>
+        <label>Sigla<input data-uni="sigla" placeholder="22º BPM"></label>
+        <label class="span3">Comando / Região (2ª linha do cabeçalho)<input data-uni="cab_comando" placeholder="1ª Região de Polícia Militar"></label>
+        <label class="span2">Endereço (rua, nº e bairro)<input data-uni="endereco" placeholder="Rua ..., nº ... – Bairro ..."></label>
+        <label>CEP<input data-uni="cep" placeholder="30.000-000"></label>
+        <label>Cidade<input data-uni="cidade" placeholder="Belo Horizonte"></label>
+        <label>Telefone (opcional)<input data-uni="telefone" placeholder="(31) 0000-0000"></label>
+        <label>Comandante da Unidade<input data-uni="cmt" placeholder="Ten Cel PM NOME"></label>
+      </div>
+    </form>
+  </section>
+
   <!-- 2. DADOS -->
   <section id="sec-dados" class="card">
-    <h2><span>2</span> Dados do APF <small>preencha uma vez: todos os modelos saem preenchidos</small></h2>
+    <h2><span>&nbsp;</span> Dados do APF <small>preencha uma vez: todos os modelos saem preenchidos</small></h2>
     <form id="form-dados" autocomplete="off" onsubmit="return false">
       <div class="g3">
         <label>Portaria nº<input data-campo="portaria" placeholder="001/2026-APF"></label>
@@ -65,7 +84,7 @@
         <label>Data da lavratura<input type="date" data-campo="data"></label>
         <label>Hora da apresentação do preso<input type="time" data-campo="hora_apresentacao"></label>
         <label>Voz de prisão (data e hora)<input type="datetime-local" data-campo="voz_prisao"></label>
-        <label>Cidade<input data-campo="cidade" value="Belo Horizonte"></label>
+        <label>Cidade da lavratura<input data-campo="cidade" placeholder="em branco = cidade da Unidade"></label>
       </div>
       <div id="bloco-presidente"></div>
       <div id="bloco-escrivao"></div>
@@ -81,7 +100,6 @@
         <label>Local do fato<input data-campo="local_fato" placeholder="Rua, nº, bairro, cidade"></label>
         <label>Data do fato<input type="date" data-campo="data_fato"></label>
         <label>Hora do fato<input type="time" data-campo="hora_fato"></label>
-        <label>Comandante da Unidade<input data-campo="cmt" placeholder="Ten Cel PM NOME"></label>
         <label>Juízo (AJME)<select data-campo="ajme"><option>1ª AJME</option><option>2ª AJME</option><option>3ª AJME</option><option>AJME (plantão)</option></select></label>
       </div>
     </form>
@@ -119,14 +137,15 @@
 
 <footer class="rod">
   <div class="wrap">
-    <p><b>Sistema APF – BPChq</b> · Fontes: Manual de PJM Estadual (BEPM nº 09, de 29/02/2024), ICC 02/2014, ICC 07, IC 07/2019, IC 08/2020, Portaria Conjunta nº 01/2020, CPPM e CPM. Modelos .docx no padrão do MIV/PMMG 2025 (Separata do BGPM nº 52/2025).</p>
-    <p>Rua Campina Verde, 593 – Bairro Salgado Filho – Belo Horizonte/MG – CEP 30.550-340</p>
+    <p><b>Sistema APF – PMMG</b> · Fontes: Manual de PJM Estadual (BEPM nº 09, de 29/02/2024), ICC 02/2014, ICC 07, IC 07/2019, IC 08/2020, Portaria Conjunta nº 01/2020, CPPM e CPM. Modelos .docx no padrão do MIV/PMMG 2025 (Separata do BGPM nº 52/2025).</p>
+    <p id="uni-rodape"></p>
   </div>
 </footer>
 <div id="toast" role="status"></div>
 <script src="lib/pizzip.min.js"></script>
 <script src="lib/docxtemplater.js"></script>
 <script src="js/modelos.js"></script>
+<script src="js/unidades.js"></script>
 <script src="js/fluxo.js"></script>
 <script src="js/app.js"></script>
 </body>
