@@ -123,3 +123,5 @@ mark { background: #fff36b; padding: 0 3px; }
 }
 @media print { .topo, .nav, .acoes, #baixar-todos, .fim, .rod { display: none; } .card { break-inside: avoid; } }
 .nav .navlink { color: var(--dourado-cl); border: 1px solid var(--dourado); border-radius: 20px; padding: 4px 12px; font-size: 13px; white-space: nowrap; text-decoration: none; }
+
+.nav .autoria-topo { align-self: center; margin-left: 4px; font-size: 11px; color: var(--dourado-cl); opacity: .7; white-space: nowrap; }

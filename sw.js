@@ -1,5 +1,5 @@
 /* Service worker: guarda o site e os modelos no aparelho para funcionar sem internet. */
-var CACHE = 'apf-pmmg-v3';
+var CACHE = 'apf-pmmg-v4';
 var ARQUIVOS = [
   './', 'index.html', 'css/estilo.css', 'js/app.js', 'js/fluxo.js', 'js/modelos.js', 'js/unidades.js',
   'lib/pizzip.min.js', 'lib/docxtemplater.js', 'img/escudo_pmmg.png', 'img/icon-192.png', 'img/icon-512.png',
