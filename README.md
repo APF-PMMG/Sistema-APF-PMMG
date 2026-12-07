@@ -1,6 +1,8 @@
-# Sistema APF – BPChq
+# Sistema APF – PMMG
 
-Roteiro, checklist, prazos e modelos editáveis (.docx) com preenchimento automático para o escrivão de **Auto de Prisão em Flagrante** do Batalhão de Polícia de Choque (PMMG).
+Roteiro, checklist, prazos e modelos editáveis (.docx) com preenchimento automático para o escrivão de **Auto de Prisão em Flagrante** da PMMG.
+
+- **Qualquer Unidade**: o usuário escolhe o batalhão (ou preenche outra unidade) e o cabeçalho, o rodapé e os textos das peças saem com o nome, a sigla, o Comando/RPM, o endereço e o comandante da Unidade. Os dados ficam salvos no aparelho. Unidades pré-cadastradas: `js/unidades.js`.
 
 - **Não ratificador** (caso mais comum) e **ratificador**, na ordem das peças do Manual de Polícia Judiciária Militar (BEPM nº 09, de 29/02/2024).
 - Modelos no padrão do MIV/PMMG 2025: escudo da PMMG de 2 cm, alinhado à esquerda, e fonte Arial (alternativa oficial à Rawline).
